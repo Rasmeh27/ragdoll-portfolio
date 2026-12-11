@@ -24,6 +24,28 @@ const deployEnv = process.env.SITE_ENV || process.env.VERCEL_ENV || process.env.
 export const IS_INDEXABLE = deployEnv === "production" && Boolean(configuredUrl);
 
 export const SITE_NAME = "Ragdoll";
+
+/**
+ * Cómo busca la gente el estudio. Se usa en los datos estructurados (alternateName)
+ * para que Google asocie esas búsquedas con la marca y muestre «Ragdoll» como nombre del sitio.
+ */
+export const BRAND_ALTERNATE_NAMES = [
+  "Ragdoll Estudio UX/UI",
+  "Ragdoll Estudio",
+  "Ragdoll UX/UI",
+  "Ragdoll Santo Domingo",
+  "Ragdoll RD",
+];
+
+/** Descripción por defecto: marca, servicio y ciudad en la primera frase. */
+export const SITE_DESCRIPTION =
+  "Ragdoll es un estudio de diseño UX/UI en Santo Domingo, República Dominicana. Investigamos, prototipamos y probamos con personas reales antes de escribir código.";
+
+/** Códigos de verificación de Google Search Console y Bing Webmaster Tools (opcionales). */
+export const SITE_VERIFICATION = {
+  google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+  bing: process.env.BING_SITE_VERIFICATION || undefined,
+};
 export const LOCALE = "es_DO";
 
 export const absoluteUrl = (path = "/") => (path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`);

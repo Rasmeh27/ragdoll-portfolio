@@ -3,20 +3,20 @@ import { AnimatedTitle } from "@/components/AnimatedTitle";
 import { ChapterHead, LabCard, ProjectCard } from "@/components/Cards";
 import { HomeFooter } from "@/components/Footers";
 import { Img } from "@/components/Img";
+import { JsonLd } from "@/components/JsonLd";
 import { Logo } from "@/components/Logo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SmartLink } from "@/components/SmartLink";
 import { INDUSTRIES, LAB, PROCESS, PROJECTS, SERVICES, VALUES } from "@/content/home";
 import { pageMetadata } from "@/lib/seo";
-import { absoluteUrl, CONTACT, SITE_URL } from "@/lib/site";
+import { CONTACT } from "@/lib/site";
+import { homeJsonLd } from "@/lib/structured-data";
 
-export const metadata = pageMetadata({
-  title: "Ragdoll | Estudio UX/UI en Santo Domingo",
-  absoluteTitle: true,
-  description:
-    "Estudio de diseño UX/UI en Santo Domingo. Investigamos, prototipamos y probamos con personas reales antes de escribir código, para banca, fintech, comercios y software.",
-  path: "/",
-});
+const HOME_TITLE = "Ragdoll | Estudio UX/UI en Santo Domingo";
+const HOME_DESCRIPTION =
+  "Ragdoll, estudio de diseño UX/UI en Santo Domingo, RD. Investigamos, prototipamos y probamos con personas reales antes de escribir una línea de código.";
+
+export const metadata = pageMetadata({ title: HOME_TITLE, absoluteTitle: true, description: HOME_DESCRIPTION, path: "/" });
 
 const SPARKS: { style: CSSProperties; size: number; fill: string; opacity: number }[] = [
   { style: { top: 70, left: "6%" }, size: 26, fill: "#F5C518", opacity: 0.8 },
@@ -24,43 +24,6 @@ const SPARKS: { style: CSSProperties; size: number; fill: string; opacity: numbe
   { style: { top: 110, right: "8%" }, size: 18, fill: "#F46A1F", opacity: 0.9 },
   { style: { bottom: 90, right: "34%" }, size: 12, fill: "#F5C518", opacity: 0.7 },
 ];
-
-/** Datos de la organización que constan en el sitio original. */
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": `${SITE_URL}/#organization`,
-  name: "Ragdoll",
-  legalName: "RAGDOLL, E.I.R.L.",
-  description:
-    "Estudio de diseño UX/UI en Santo Domingo. Investigamos, prototipamos y probamos con personas reales antes de que se escriba una línea de código.",
-  url: absoluteUrl("/"),
-  logo: absoluteUrl("/ragdoll.svg"),
-  image: absoluteUrl("/opengraph-image.png"),
-  email: CONTACT.email,
-  telephone: "+1-849-495-2308",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Santo Domingo",
-    addressCountry: "DO",
-  },
-  areaServed: ["DO", "US"],
-  knowsAbout: ["Diseño UX/UI", "Investigación de usuarios", "Prototipado", "Design systems"],
-  founder: {
-    "@type": "Person",
-    name: "Rosaly Lebrón",
-    jobTitle: "Ingeniera en Sistemas y gerente de productos digitales",
-    sameAs: [CONTACT.instagram],
-  },
-  contactPoint: {
-    "@type": "ContactPoint",
-    contactType: "customer service",
-    telephone: "+1-849-495-2308",
-    email: CONTACT.email,
-    availableLanguage: ["es"],
-  },
-  sameAs: [CONTACT.instagram],
-};
 
 function IndustryItems({ hidden }: { hidden?: boolean }) {
   return (
@@ -84,10 +47,7 @@ function IndustryItems({ hidden }: { hidden?: boolean }) {
 export default function HomePage() {
   return (
     <div className="page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={homeJsonLd(HOME_TITLE, HOME_DESCRIPTION)} />
       <SiteHeader variant="home" />
       <main id="contenido">
         {/* PORTADA */}

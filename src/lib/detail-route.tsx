@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DetailView } from "@/components/DetailView";
+import { JsonLd } from "@/components/JsonLd";
 import { detailsIn, findDetail } from "@/content/details-index";
 import { DETAIL_SEO } from "@/content/seo";
 import type { DetailPage } from "@/content/types";
 import { pageMetadata } from "./seo";
+import { detailJsonLd } from "./structured-data";
 
 type Section = DetailPage["section"];
 type Props = { params: Promise<{ slug: string }> };
@@ -22,8 +24,14 @@ export function detailRoute(section: Section) {
     async Page({ params }: Props) {
       const { slug } = await params;
       const page = findDetail(section, slug);
-      if (!page) notFound();
-      return <DetailView page={page} />;
+      const seo = DETAIL_SEO[`${section}/${slug}`];
+      if (!page || !seo) notFound();
+      return (
+        <>
+          <JsonLd data={detailJsonLd(page, seo)} />
+          <DetailView page={page} />
+        </>
+      );
     },
   };
 }

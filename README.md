@@ -36,7 +36,7 @@ La web nueva está en la rama `nuevo_portafolio_web`. Para publicarla:
 
 1. En Vercel, abre el proyecto → **Settings → Environments → Production** (o **Settings → Git**, según la versión del panel) y cambia la rama de producción a `nuevo_portafolio_web`. También puedes fusionar la rama en `main`.
 2. En **Settings → Build and Deployment**, deja el preset **Next.js** y los comandos por defecto. Vercel detecta `package-lock.json` y usa `npm install` y `next build`. No hace falta cambiar el directorio de salida.
-3. Opcional: en **Settings → Environment Variables**, define `SITE_URL` para Production cuando tengas el dominio propio. Sin ella se usa `https://ragdoll.vercel.app` (o el dominio de producción que tenga el proyecto).
+3. Opcional: en **Settings → Environment Variables**, define `SITE_URL=https://www.ragdollrd.com` para Production. Sin ella se usa el dominio de producción del proyecto, que ahora es ese mismo.
 4. Lanza un nuevo despliegue (**Deployments → Redeploy**) y revisa `/robots.txt` y `/sitemap.xml`.
 
 Las vistas previas de Vercel (`VERCEL_ENV=preview`) salen con `noindex` automáticamente.
@@ -53,28 +53,47 @@ Las vistas previas de Vercel (`VERCEL_ENV=preview`) salen con `noindex` automát
 
 Para cada vista previa, compila sin `SITE_ENV=production`.
 
-### Dominio definitivo
+### Dominio
 
-El dominio todavía **no está confirmado**. `.env.example` usa `https://ragdollrd.com`, porque es el dominio del correo del estudio. Cuando esté confirmado:
+Producción: **https://www.ragdollrd.com** (con `www`, es la URL canónica).
 
-1. Pon el dominio en `SITE_URL` en el hosting, con `www` o sin él según cuál vaya a ser el canónico.
-2. Apunta los DNS al hosting y redirige con 301 la otra variante (`www` o sin `www`) y `http` a la URL canónica.
-3. Vuelve a compilar y publicar. Comprueba que `https://TU-DOMINIO/robots.txt` muestra `Allow: /` y que la línea `Sitemap:` usa el dominio correcto.
+- En Vercel → **Settings → Domains**, `ragdollrd.com` (sin `www`) debe estar añadido y redirigir con 308 a `www.ragdollrd.com`.
+- En el proveedor de DNS, el registro `A` de `ragdollrd.com` debe apuntar **solo** a Vercel (el valor que muestra Vercel en **Domains**). Borra los registros de reenvío o de página de aparcamiento del registrador: si conviven, parte de las visitas y de los rastreos de Google acaban en una página vacía.
+- Comprueba que `https://www.ragdollrd.com/robots.txt` muestra `Allow: /` y `Sitemap: https://www.ragdollrd.com/sitemap.xml`.
+
+## SEO
+
+Búsquedas objetivo: «ragdoll santo domingo», «ragdoll ux ui», «ragdoll estudio» y «ragdoll estudio ux ui». Lo que ya hace el código:
+
+- Título del inicio «Ragdoll | Estudio UX/UI en Santo Domingo» y descripción que empieza por la marca, el servicio y la ciudad. Cada caso y prototipo tiene título y descripción propios terminados en «| Ragdoll».
+- Datos estructurados JSON-LD (`src/lib/structured-data.ts`):
+  - Inicio: `Organization` + `ProfessionalService` en Santo Domingo, `WebSite` y `WebPage`. `name` es «Ragdoll» y `alternateName` recoge las variantes de búsqueda (`BRAND_ALTERNATE_NAMES` en `src/lib/site.ts`). Google las usa para el nombre del sitio y para relacionar la marca con esas búsquedas.
+  - Casos y prototipos: `WebPage`, `BreadcrumbList` y `CreativeWork` firmado por el estudio.
+- URL canónicas, Open Graph, `sitemap.xml` con las 12 URL, `robots.txt`, `manifest.webmanifest` e iconos.
+- Verificación opcional por etiqueta: `GOOGLE_SITE_VERIFICATION` y `BING_SITE_VERIFICATION` (ver `.env.example`).
+
+«Ragdoll» también es una raza de gato, así que la marca compite con muchos resultados. Lo que más ayuda, fuera del código:
+
+1. **Google Search Console**: verificar el dominio, enviar el sitemap y pedir la indexación (pasos abajo).
+2. **Perfil de Empresa de Google** (Google Business Profile): crea la ficha «Ragdoll · Estudio UX/UI» en Santo Domingo, categoría «Diseñador web» o «Consultor de experiencia de usuario», con la web `https://www.ragdollrd.com`, el teléfono y el horario. Es lo que más pesa en búsquedas con ciudad, como «ragdoll santo domingo».
+3. **Enlaces hacia la web** con el mismo nombre: biografía de Instagram, LinkedIn de la empresa y de Rosaly, Behance o Dribbble, Clutch, el enlace «About» del repositorio de GitHub y los sitios de los clientes publicados.
+4. **Bing Webmaster Tools**: importa la propiedad desde Search Console y envía el mismo sitemap.
 
 ## Google Search Console
 
-1. Entra en [Search Console](https://search.google.com/search-console) y añade una propiedad de **Dominio** (`ragdollrd.com`). Verifícala con el registro TXT que te da Google en tu proveedor de DNS.
+1. Entra en [Search Console](https://search.google.com/search-console) y añade una propiedad de **Dominio** (`ragdollrd.com`). Verifícala con el registro TXT que te da Google en tu proveedor de DNS. Si prefieres una propiedad de **Prefijo de URL**, usa la etiqueta HTML y pon su valor en `GOOGLE_SITE_VERIFICATION` en Vercel.
 2. Envía el sitemap desde **Indexación → Sitemaps**: escribe `sitemap.xml` y pulsa **Enviar**. Contiene solo las 12 URL canónicas.
 3. Solicita la indexación del inicio desde **Inspección de URLs**:
-   1. Pega `https://ragdollrd.com/` en la barra superior.
+   1. Pega `https://www.ragdollrd.com/` en la barra superior.
    2. Pulsa **Probar URL publicada** y confirma que dice que la URL está disponible para Google.
    3. Pulsa **Solicitar indexación**.
    4. Repite el proceso con las páginas de caso más importantes si quieres acelerar su indexación.
-4. Revisa en unos días los informes **Páginas** y **Mejoras**. En **Mejoras** aparece el JSON-LD `Organization` del inicio.
+4. Revisa en unos días los informes **Páginas** y **Mejoras**. En **Mejoras** aparecen las rutas de navegación (`BreadcrumbList`) de los casos.
+5. Prueba los datos estructurados en la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results) y en el [validador de Schema.org](https://validator.schema.org/).
 
 ## Estructura
 
-- `src/app/`: layout raíz (`lang="es-DO"`, fuentes, telón y botón para volver arriba), inicio, rutas `caso/[slug]` y `lab/[slug]`, `sitemap.ts`, `robots.ts`, iconos y página 404.
+- `src/app/`: layout raíz (`lang="es-DO"`, fuentes, telón y botón para volver arriba), inicio, rutas `caso/[slug]` y `lab/[slug]`, `sitemap.ts`, `robots.ts`, `manifest.ts`, iconos y página 404.
 - `src/components/`: cabecera, pies, tarjetas, marcos de dispositivo, galería, plantilla de detalle y `Effects` (efectos con JavaScript).
 - `src/content/`: textos e imágenes extraídos del HTML original. `details.ts` contiene las 11 vistas de detalle con su tipo: `publicado`, `conceptual` o `laboratorio`. `seo.ts` contiene los títulos y las descripciones.
 - `public/img/`: las 54 imágenes base64 del original, ya como archivos. Las imágenes repetidas comparten archivo. `public/ragdoll.svg` es el logo y la mascota.

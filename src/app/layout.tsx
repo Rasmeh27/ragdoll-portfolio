@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Amatic_SC, Outfit, Space_Mono } from "next/font/google";
 import { Effects } from "@/components/Effects";
 import { OG_IMAGE } from "@/lib/seo";
-import { IS_INDEXABLE, LOCALE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { IS_INDEXABLE, LOCALE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SITE_VERIFICATION } from "@/lib/site";
 import "./globals.css";
 
 const amatic = Amatic_SC({ weight: "700", subsets: ["latin"], display: "swap", variable: "--font-amatic" });
@@ -13,11 +13,19 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: { default: "Ragdoll | Estudio UX/UI en Santo Domingo", template: `%s | ${SITE_NAME}` },
-  description:
-    "Ragdoll es un estudio de diseño UX/UI en Santo Domingo. Investigamos, prototipamos y probamos con personas reales antes de escribir código.",
+  description: SITE_DESCRIPTION,
+  keywords: ["Ragdoll", "Ragdoll estudio", "Ragdoll UX/UI", "estudio UX/UI", "diseño UX/UI", "Santo Domingo", "República Dominicana"],
+  authors: [{ name: SITE_NAME, url: "/" }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "Diseño UX/UI",
   // Las vistas previas no se indexan; solo el build con SITE_ENV=production y SITE_URL.
   robots: IS_INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: { type: "website", locale: LOCALE, siteName: SITE_NAME, images: [OG_IMAGE] },
+  verification: {
+    google: SITE_VERIFICATION.google,
+    other: SITE_VERIFICATION.bing ? { "msvalidate.01": SITE_VERIFICATION.bing } : undefined,
+  },
   formatDetection: { telephone: false, email: false, address: false },
 };
 
